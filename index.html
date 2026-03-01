@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Canvas Hub – Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/lucide.min.js"></script>
+  <style>
+    :root {
+      --font-primary: 'Roboto', sans-serif;
+      --color-primary: #2c3e50;
+      --color-secondary: #e74c3c;
+      --color-background: #f5f5f5;
+      --color-foreground: #222;
+      --color-surface: #fff;
+      --color-muted: #777;
+      --space-4: 0.5rem;
+      --space-8: 1rem;
+      --space-12: 1.5rem;
+      --space-24: 3rem;
+    }
+    .dark {
+      --color-background: #1e1e1e;
+      --color-foreground: #eee;
+      --color-surface: #2c2c2c;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      margin: 0;
+      font-family: var(--font-primary);
+      background: var(--color-background);
+      color: var(--color-foreground);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: -999px;
+      background: var(--color-surface);
+      color: var(--color-foreground);
+      padding: var(--space-4);
+      z-index: 1000;
+    }
+    .skip-link:focus {
+      left: 1rem;
+      top: 1rem;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-8);
+      background: var(--color-surface);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 999;
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .nav {
+      display: none;
+    }
+    .nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: var(--space-8);
+    }
+    .nav a {
+      font-weight: 500;
+    }
+    .dark-mode-toggle, .hamburger {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mobile-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: 260px;
+      background: var(--color-surface);
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      padding: var(--space-8);
+      box-shadow: 2px 0 5px rgba(0,0,0,0.2);
+      z-index: 998;
+    }
+    body.nav-open .mobile-nav {
+      transform: translateX(0);
+    }
+    .mobile-nav ul {
+      list-style: none;
+      padding: 0;
+      margin: 2rem 0 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+    }
+    .mobile-nav a {
+      font-size: 1.2rem;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-8);
+    }
+    .section {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity .6s ease, transform .6s ease;
+      padding: var(--space-24) 0;
+    }
+    .section.in-view {
+      opacity: 1;
+      transform: none;
+    }
+    .lead {
+      font-size: 1.25rem;
+      margin-top: var(--space-8);
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr;
+      align-items: center;
+      gap: var(--space-12);
+    }
+    .hero-content {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+    }
+    .featured-art .grid,
+    .upcoming-events .grid,
+    .art-collection .grid,
+    .blog-roll .grid,
+    .member-benefits .grid,
+    .member-benefits .grid {
+      display: grid;
+      gap: var(--space-24);
+    }
+    .featured-art .grid {
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+    .upcoming-events .grid {
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+    .card {
+      background: var(--color-surface);
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+    }
+    .card img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .card-body {
+      padding: var(--space-8);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--color-primary);
+      color: #fff;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.875rem;
+    }
+    .primary-cta {
+      text-align: center;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: #fff;
+      padding: var(--space-24) 0;
+    }
+    .primary-cta .btn {
+      margin-top: var(--space-8);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 1rem;
+      border: 2px solid transparent;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--color-primary);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: var(--color-secondary);
+      color: #fff;
+    }
+    .btn-outline {
+      background: transparent;
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+    .btn-primary:hover,
+    .btn-secondary:hover,
+    .btn-outline:hover {
+      opacity: 0.9;
+    }
+    .focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+    @media (min-width: 768px) {
+      .nav {
+        display: block;
+      }
+      .hamburger {
+        display: none;
+      }
+      .hero {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media (max-width: 767px) {
+      .mobile-nav {
+        width: 70%;
+        max-width: 260px;
+      }
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header>
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;">
+      <a href="index.html" class="logo">The Canvas Hub</a>
+      <nav class="nav" aria-label="Primary navigation">
+        <ul style="display:flex;gap:var(--space-8);list-style:none;margin:0;padding:0;">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="testimonials.html">Testimonials</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="shop.html">Shop</a></li>
+          <li><a href="events.html">Events</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="community.html">Community</a></li>
+        </ul>
+      </nav>
+      <div style="display:flex;gap:var(--space-8);">
+        <button class="dark-mode-toggle btn btn-outline" aria-label="Toggle dark mode"><i data-lucide="moon"></i></button>
+        <button class="hamburger btn btn-outline" aria-label="Open navigation" aria-controls="mobile-nav"><i data-lucide="menu"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation">
+    <ul style="list-style:none;padding:0;margin:0;">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About Us</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="testimonials.html">Testimonials</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="shop.html">Shop</a></li>
+      <li><a href="events.html">Events</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="community.html">Community</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <section id="hero" class="hero section">
+      <div class="container" style="display:grid;gap:var(--space-12);grid-template-columns:1fr;">
+        <div class="hero-content">
+          <h1>Welcome to The Canvas Hub</h1>
+          <p class="lead">Your destination for contemporary art, immersive events, and creative community.</p>
+          <div>
+            <a href="shop.html" class="btn btn-primary">Explore Our Collection</a>
+            <a href="events.html" class="btn btn-secondary">Book Now</a>
+          </div>
+        </div>
+        <div>
+          <img src="https://picsum.photos/600/400?random=1" alt="Main exhibition hall at The Canvas Hub" style="width:100%;height:auto;border-radius:4px;">
+        </div>
+      </div>
+    </section>
+
+    <section id="featured-art" class="featured-art section">
+      <div class="container">
+        <h2>Featured Art</h2>
+        <div class="grid">
+          <article class="card">
+            <img src="https://picsum.photos/400/500?random=2" alt="Oil painting Sunset Over the Harbor">
+            <div class="card-body">
+              <h3>Sunset Over the Harbor</h3>
+              <p class="price">$1,200</p>
+              <a href="shop.html#product1" class="btn btn-primary">Add to Cart</a>
+            </div>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/500?random=3" alt="Abstract watercolor Abstract Dreams">
+            <div class="card-body">
+              <h3>Abstract Dreams</h3>
+              <p class="price">$950</p>
+              <a href="shop.html#product2" class="btn btn-primary">Add to Cart</a>
+            </div>
+          </article>
+          <article class="card">
+            <img src="https://picsum.photos/400/500?random=4" alt="Oil portrait Portrait of a Muse">
+            <div class="card-body">
+              <h3>Portrait of a Muse</h3>
+              <p class="price">$1,750</p>
+              <a href="shop.html#product3" class="btn btn-primary">Add to Cart</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="upcoming-events" class="upcoming-events section">
+      <div class="container">
+        <h2>Upcoming Events</h2>
+        <div class="grid">
+          <article class="card">
+            <span class="badge">July 22, 2024</span>
+            <h3>Live Painting Night</h3>
+            <p>Watch local artists create live on canvas while you enjoy curated wines and appetizers.</p>
+            <a href="events.html#live-painting" class="btn btn-primary">Reserve Spot</a>
+          </article>
+          <article class="card">
+            <span class="badge">August 5, 2024</span>
+            <h3>Watercolor Workshop</h3>
+            <p>Hands‑on session with Lena Rivera, suitable for all skill levels.</p>
+            <a href="events.html#watercolor-workshop" class="btn btn-secondary">Enroll Now</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="cta" class="primary-cta section">
+      <div class="container" style="text-align:center;">
+        <h2>Join Our Creative Community</h2>
+        <p class="lead">Experience art like never before—exhibitions, workshops, and events designed for you.</p>
+        <a href="contact.html" class="btn btn-primary">Contact Us</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="text-align:center;padding:var(--space-12);">
+      <p>&copy; 2024 The Canvas Hub. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/lucide@latest/dist/lucide.min.js"></script>
+  <script>
+    // Initialize icons
+    lucide.createIcons();
+
+    // Dark‑mode toggle
+    const darkToggle = document.querySelector('.dark-mode-toggle');
+    darkToggle && darkToggle.addEventListener('click', () => {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      // Change icon
+      const icon = darkToggle.querySelector('i');
+      icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      lucide.createIcons();
+    });
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+
+    // Mobile nav toggle
+    const hamburgerBtn = document.querySelector('.hamburger');
+    hamburgerBtn && hamburgerBtn.addEventListener('click', () => {
+      document.body.classList.toggle('nav-open');
+      lucide.createIcons();
+    });
+
+    // IntersectionObserver for sections
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('in-view');
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.section').forEach(sec => observer.observe(sec));
+
+    // Focus-visible outline
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        document.body.classList.add('user-is-tabbing');
+      }
+    });
+    document.addEventListener('mousedown', () => {
+      document.body.classList.remove('user-is-tabbing');
+    });
+  </script>
+</body>
+</html>
